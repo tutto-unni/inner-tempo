@@ -1,26 +1,187 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* ============================================
+   Inner Tempo — Still Water Design System
+   디자인 가이드(inner-tempo-design-guide.html) 기반
+   ============================================ */
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+:root {
+  /* Still Water Core */
+  --cloud: #F5F7F6;
+  --mist: #E0EBE7;
+  --pond: #B5CFC5;
+  --moss: #7BA396;
+  --lake: #4A7A6B;
+  --deep: #2D4A40;
+
+  /* Dark Mode Extensions */
+  --dark-bg: #1A2C26;
+  --dark-card: #243830;
+  --dark-border: #2D4A40;
+
+  /* Mood Semantic */
+  --mood-anxious: #F0C5A8;
+  --mood-anxious-bg: #FFF4EC;
+  --mood-anxious-text: #A05A2C;
+  --mood-burnout: #E8A5A5;
+  --mood-burnout-bg: #FFF0F0;
+  --mood-burnout-text: #8B3A3A;
+  --mood-low: #C4BDE0;
+  --mood-low-bg: #F2F0F8;
+  --mood-low-text: #5B4F8A;
+  --mood-sensitive: #E8CF8A;
+  --mood-sensitive-bg: #FFF8EB;
+  --mood-sensitive-text: #8A6B1F;
+  --mood-okay: #7BA396;
+  --mood-okay-bg: #EDFAF2;
+  --mood-okay-text: #2D4A40;
+  --mood-happy: #A8C5E2;
+  --mood-happy-bg: #EDF5FC;
+  --mood-happy-text: #2A5478;
+
+  /* Condition */
+  --cond-sleep: #8B9FBF;
+  --cond-caffeine: #A68B6B;
+  --cond-alcohol: #C47D7D;
+  --cond-period: #D4A0B9;
+  --cond-meal: #8FAA7B;
+  --cond-exercise: #6BA5A0;
+
+  /* Functional */
+  --danger: #D9534F;
+  --warning: #E8CF8A;
+  --success: #7BA396;
+  --info: #8B9FBF;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  /* Light Mode Defaults */
+  --background: var(--cloud);
+  --foreground: var(--deep);
+  --card: white;
+  --card-foreground: var(--deep);
+  --primary: var(--lake);
+  --primary-foreground: var(--cloud);
+  --secondary: var(--mist);
+  --secondary-foreground: var(--deep);
+  --muted: var(--pond);
+  --muted-foreground: var(--moss);
+  --accent: var(--moss);
+  --border: var(--mist);
+  --input-border: var(--mist);
+  --input-focus: var(--lake);
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --background: var(--dark-bg);
+    --foreground: var(--mist);
+    --card: var(--dark-card);
+    --card-foreground: var(--mist);
+    --primary: var(--moss);
+    --primary-foreground: var(--dark-bg);
+    --secondary: var(--dark-card);
+    --secondary-foreground: var(--pond);
+    --muted: var(--dark-border);
+    --muted-foreground: var(--pond);
+    --accent: var(--moss);
+    --border: var(--dark-border);
+    --input-border: var(--dark-border);
+    --input-focus: var(--moss);
   }
+}
+
+@theme inline {
+  /* Still Water Core */
+  --color-cloud: var(--cloud);
+  --color-mist: var(--mist);
+  --color-pond: var(--pond);
+  --color-moss: var(--moss);
+  --color-lake: var(--lake);
+  --color-deep: var(--deep);
+
+  /* Dark Mode */
+  --color-dark-bg: var(--dark-bg);
+  --color-dark-card: var(--dark-card);
+  --color-dark-border: var(--dark-border);
+
+  /* Mood Semantic */
+  --color-mood-anxious: var(--mood-anxious);
+  --color-mood-anxious-bg: var(--mood-anxious-bg);
+  --color-mood-anxious-text: var(--mood-anxious-text);
+  --color-mood-burnout: var(--mood-burnout);
+  --color-mood-burnout-bg: var(--mood-burnout-bg);
+  --color-mood-burnout-text: var(--mood-burnout-text);
+  --color-mood-low: var(--mood-low);
+  --color-mood-low-bg: var(--mood-low-bg);
+  --color-mood-low-text: var(--mood-low-text);
+  --color-mood-sensitive: var(--mood-sensitive);
+  --color-mood-sensitive-bg: var(--mood-sensitive-bg);
+  --color-mood-sensitive-text: var(--mood-sensitive-text);
+  --color-mood-okay: var(--mood-okay);
+  --color-mood-okay-bg: var(--mood-okay-bg);
+  --color-mood-okay-text: var(--mood-okay-text);
+  --color-mood-happy: var(--mood-happy);
+  --color-mood-happy-bg: var(--mood-happy-bg);
+  --color-mood-happy-text: var(--mood-happy-text);
+
+  /* Condition */
+  --color-cond-sleep: var(--cond-sleep);
+  --color-cond-caffeine: var(--cond-caffeine);
+  --color-cond-alcohol: var(--cond-alcohol);
+  --color-cond-period: var(--cond-period);
+  --color-cond-meal: var(--cond-meal);
+  --color-cond-exercise: var(--cond-exercise);
+
+  /* Functional */
+  --color-danger: var(--danger);
+  --color-warning: var(--warning);
+  --color-success: var(--success);
+  --color-info: var(--info);
+
+  /* Semantic Aliases */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+
+  /* Typography */
+  --font-display: 'Noto Serif KR', serif;
+  --font-body: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+
+  /* Border Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-body);
+  line-height: 1.7;
 }

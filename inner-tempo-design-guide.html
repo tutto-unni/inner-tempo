@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inner Tempo — UI/UX Design Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;700&family=Pretendard:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* Still Water Core */
+  --cloud: #F5F7F6;
+  --mist: #E0EBE7;
+  --pond: #B5CFC5;
+  --moss: #7BA396;
+  --lake: #4A7A6B;
+  --deep: #2D4A40;
+
+  /* Dark mode extensions */
+  --dark-bg: #1A2C26;
+  --dark-card: #243830;
+  --dark-border: #2D4A40;
+
+  /* Mood Semantic */
+  --mood-anxious: #F0C5A8;
+  --mood-anxious-bg: #FFF4EC;
+  --mood-anxious-text: #A05A2C;
+  --mood-burnout: #E8A5A5;
+  --mood-burnout-bg: #FFF0F0;
+  --mood-burnout-text: #8B3A3A;
+  --mood-low: #C4BDE0;
+  --mood-low-bg: #F2F0F8;
+  --mood-low-text: #5B4F8A;
+  --mood-sensitive: #E8CF8A;
+  --mood-sensitive-bg: #FFF8EB;
+  --mood-sensitive-text: #8A6B1F;
+  --mood-okay: #7BA396;
+  --mood-okay-bg: #EDFAF2;
+  --mood-okay-text: #2D4A40;
+  --mood-happy: #A8C5E2;
+  --mood-happy-bg: #EDF5FC;
+  --mood-happy-text: #2A5478;
+
+  /* Condition */
+  --cond-sleep: #8B9FBF;
+  --cond-caffeine: #A68B6B;
+  --cond-alcohol: #C47D7D;
+  --cond-period: #D4A0B9;
+  --cond-meal: #8FAA7B;
+  --cond-exercise: #6BA5A0;
+
+  /* Functional */
+  --danger: #D9534F;
+  --warning: #E8CF8A;
+  --success: #7BA396;
+  --info: #8B9FBF;
+
+  /* Typography */
+  --font-display: 'Noto Serif KR', serif;
+  --font-body: 'Pretendard', -apple-system, sans-serif;
+
+  /* Spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: var(--font-body); background: var(--cloud); color: var(--deep); line-height: 1.7; }
+
+/* Layout */
+.page { max-width: 900px; margin: 0 auto; padding: 40px 24px 80px; }
+.toc { position: fixed; top: 0; left: 0; width: 220px; height: 100vh; background: var(--deep); padding: 24px 16px; overflow-y: auto; z-index: 100; }
+.toc a { display: block; font-size: 12px; color: var(--pond); text-decoration: none; padding: 6px 8px; margin-bottom: 2px; border-radius: var(--radius-sm); transition: all 0.2s; }
+.toc a:hover, .toc a.active { background: rgba(181,207,197,0.12); color: var(--cloud); }
+.toc .toc-title { font-family: var(--font-display); font-size: 16px; color: var(--cloud); margin-bottom: 16px; }
+.toc .toc-group { font-size: 10px; color: var(--moss); text-transform: uppercase; letter-spacing: 0.12em; margin: 16px 0 6px; }
+.content { margin-left: 220px; }
+
+/* Sections */
+.section { margin-bottom: 64px; }
+.section-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: var(--moss); margin-bottom: 4px; }
+.section-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--deep); margin-bottom: 8px; line-height: 1.3; }
+.section-desc { font-size: 14px; color: var(--moss); margin-bottom: 24px; max-width: 600px; }
+.sub-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--deep); margin: 32px 0 12px; }
+.sub-desc { font-size: 13px; color: var(--lake); margin-bottom: 16px; }
+
+/* Divider */
+.divider { border: none; border-top: 1px solid var(--mist); margin: 48px 0; }
+
+/* Palette */
+.palette-row { display: flex; gap: 4px; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 8px; }
+.swatch { flex: 1; height: 80px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding-bottom: 8px; font-size: 10px; font-weight: 500; line-height: 1.4; text-align: center; }
+.swatch-name { font-weight: 600; }
+.swatch-hex { opacity: 0.7; font-family: monospace; font-size: 9px; }
+
+/* Semantic grid */
+.mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.mood-chip { padding: 12px; border-radius: var(--radius-md); border: 1px solid; text-align: center; }
+.mood-chip .chip-label { font-size: 12px; font-weight: 600; }
+.mood-chip .chip-hex { font-size: 9px; font-family: monospace; opacity: 0.6; margin-top: 2px; }
+
+/* Typography showcase */
+.type-sample { margin-bottom: 20px; padding: 20px; background: var(--mist); border-radius: var(--radius-md); }
+.type-sample .label { font-size: 10px; color: var(--moss); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.type-display { font-family: var(--font-display); }
+
+/* Component specs */
+.spec-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-bottom: 16px; }
+.spec-table th { text-align: left; font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--moss); padding: 8px 12px; border-bottom: 2px solid var(--mist); }
+.spec-table td { padding: 10px 12px; border-bottom: 1px solid var(--mist); vertical-align: top; }
+.spec-table td:first-child { font-weight: 500; color: var(--deep); white-space: nowrap; }
+.spec-table td:last-child { color: var(--lake); }
+.spec-table code { background: var(--mist); padding: 2px 6px; border-radius: 4px; font-size: 11px; font-family: monospace; }
+
+/* Phone mock */
+.phone-frame { width: 320px; background: var(--cloud); border-radius: 32px; border: 3px solid var(--deep); padding: 12px; margin: 0 auto; box-shadow: 0 8px 32px rgba(45,74,64,0.12); }
+.phone-screen { border-radius: 24px; overflow: hidden; background: var(--cloud); min-height: 560px; position: relative; }
+.phone-status { height: 28px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--deep); }
+.phone-notch { width: 100px; height: 22px; background: var(--deep); border-radius: 0 0 16px 16px; margin: 0 auto; }
+
+/* Mock components inside phone */
+.mock-header { padding: 16px 20px 8px; }
+.mock-header .greeting { font-size: 13px; color: var(--moss); }
+.mock-header .headline { font-family: var(--font-display); font-size: 18px; color: var(--deep); margin-top: 2px; }
+
+.mock-insight-card { margin: 12px 16px; padding: 16px; background: var(--mist); border-radius: var(--radius-md); }
+.mock-insight-card .card-label { font-size: 9px; color: var(--lake); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; }
+.mock-insight-card .card-quote { font-family: var(--font-display); font-size: 14px; color: var(--deep); margin-top: 6px; line-height: 1.5; }
+
+.mock-mood-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 16px; margin-top: 16px; }
+.mock-mood-btn { padding: 14px 8px; border-radius: var(--radius-md); text-align: center; border: 1.5px solid var(--mist); transition: all 0.2s; cursor: pointer; }
+.mock-mood-btn .emoji { font-size: 22px; margin-bottom: 4px; }
+.mock-mood-btn .mood-name { font-size: 11px; color: var(--deep); font-weight: 500; }
+.mock-mood-btn:hover { border-color: var(--lake); background: var(--mist); }
+.mock-mood-btn.selected { border-color: var(--lake); background: var(--lake); }
+.mock-mood-btn.selected .mood-name { color: var(--cloud); }
+
+.mock-section-label { font-size: 11px; color: var(--moss); font-weight: 600; padding: 20px 16px 8px; }
+
+/* Bottom nav */
+.mock-bottom-nav { position: absolute; bottom: 0; left: 0; right: 0; height: 56px; background: white; border-top: 1px solid var(--mist); display: flex; align-items: center; justify-content: space-around; padding: 0 8px; }
+.mock-nav-item { text-align: center; font-size: 9px; color: var(--pond); cursor: pointer; padding: 4px 12px; }
+.mock-nav-item.active { color: var(--lake); font-weight: 600; }
+.mock-nav-item .nav-icon { font-size: 18px; margin-bottom: 2px; }
+
+/* Stepper demo */
+.stepper-demo { width: 320px; margin: 0 auto; }
+.stepper-progress { display: flex; gap: 4px; margin-bottom: 16px; padding: 0 4px; }
+.stepper-dot { flex: 1; height: 3px; border-radius: 2px; background: var(--mist); }
+.stepper-dot.done { background: var(--lake); }
+.stepper-dot.current { background: var(--moss); }
+.stepper-card { background: var(--cloud); border: 1.5px solid var(--mist); border-radius: var(--radius-lg); padding: 24px 20px; }
+.stepper-card .step-label { font-size: 10px; color: var(--moss); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 12px; }
+.stepper-card .step-question { font-family: var(--font-display); font-size: 16px; color: var(--deep); line-height: 1.5; margin-bottom: 16px; }
+.stepper-card .step-input { width: 100%; padding: 12px; border: 1.5px solid var(--mist); border-radius: var(--radius-md); font-family: var(--font-body); font-size: 13px; background: var(--cloud); color: var(--deep); outline: none; resize: none; }
+.stepper-card .step-input:focus { border-color: var(--lake); }
+.stepper-card .step-input::placeholder { color: var(--pond); }
+.stepper-btn { display: block; width: 100%; padding: 14px; border: none; border-radius: var(--radius-md); font-family: var(--font-body); font-size: 14px; font-weight: 600; cursor: pointer; margin-top: 12px; transition: all 0.2s; }
+.stepper-btn.primary { background: var(--lake); color: var(--cloud); }
+.stepper-btn.primary:hover { background: var(--deep); }
+.stepper-btn.secondary { background: transparent; color: var(--moss); border: 1px solid var(--mist); }
+
+/* Slider demo */
+.slider-row { display: flex; align-items: center; gap: 12px; margin: 12px 0; }
+.slider-label { font-size: 12px; color: var(--deep); font-weight: 500; min-width: 60px; }
+.slider-track { flex: 1; height: 6px; background: var(--mist); border-radius: 3px; position: relative; }
+.slider-fill { height: 100%; background: var(--lake); border-radius: 3px; width: 45%; }
+.slider-value { font-size: 12px; color: var(--lake); font-weight: 600; min-width: 30px; text-align: right; }
+
+/* Condition chips */
+.cond-chip-row { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 16px; }
+.cond-chip { display: flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: var(--radius-full); border: 1.5px solid var(--mist); font-size: 12px; color: var(--deep); cursor: pointer; transition: all 0.2s; }
+.cond-chip:hover { border-color: var(--lake); background: var(--mist); }
+.cond-chip .chip-icon { font-size: 14px; }
+
+/* Dashboard card mock */
+.dash-card { background: white; border-radius: var(--radius-lg); padding: 20px; margin-bottom: 12px; border: 1px solid var(--mist); }
+.dash-card .dash-title { font-size: 12px; font-weight: 600; color: var(--deep); margin-bottom: 4px; }
+.dash-card .dash-subtitle { font-size: 11px; color: var(--moss); margin-bottom: 12px; }
+.dash-chart-placeholder { height: 120px; background: linear-gradient(180deg, var(--mist) 0%, var(--cloud) 100%); border-radius: var(--radius-md); position: relative; overflow: hidden; }
+.dash-chart-placeholder .chart-line { position: absolute; bottom: 20px; left: 10px; right: 10px; height: 60px; }
+.chart-line svg { width: 100%; height: 100%; }
+
+/* AI insight card */
+.ai-card { background: var(--mist); border-radius: var(--radius-md); padding: 16px; border-left: 3px solid var(--lake); margin-bottom: 12px; }
+.ai-card .ai-label { font-size: 9px; color: var(--lake); text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600; margin-bottom: 6px; }
+.ai-card .ai-text { font-size: 13px; color: var(--deep); line-height: 1.6; }
+
+/* Library card */
+.lib-card { background: white; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--mist); margin-bottom: 10px; }
+.lib-card-body { padding: 16px; }
+.lib-card .lib-badge { display: inline-block; font-size: 9px; padding: 3px 8px; border-radius: var(--radius-full); background: var(--mist); color: var(--lake); font-weight: 600; letter-spacing: 0.05em; margin-bottom: 8px; }
+.lib-card .lib-quote { font-family: var(--font-display); font-size: 14px; color: var(--deep); line-height: 1.5; margin-bottom: 6px; }
+.lib-card .lib-meta { font-size: 11px; color: var(--pond); display: flex; gap: 12px; }
+
+/* Dark mode demo */
+.dark-demo { background: var(--dark-bg); border-radius: var(--radius-lg); padding: 24px; margin-top: 16px; }
+.dark-demo .dark-card { background: var(--dark-card); border-radius: var(--radius-md); padding: 16px; margin-bottom: 10px; }
+
+/* Do/Don't */
+.dodont { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+.do-card, .dont-card { padding: 16px; border-radius: var(--radius-md); }
+.do-card { background: var(--mood-okay-bg); border: 1px solid var(--moss); }
+.dont-card { background: var(--mood-burnout-bg); border: 1px solid var(--mood-burnout); }
+.do-card .badge, .dont-card .badge { font-size: 10px; font-weight: 700; margin-bottom: 8px; }
+.do-card .badge { color: var(--mood-okay-text); }
+.dont-card .badge { color: var(--mood-burnout-text); }
+.do-card p, .dont-card p { font-size: 12px; line-height: 1.6; }
+
+/* Responsive */
+@media (max-width: 960px) {
+  .toc { display: none; }
+  .content { margin-left: 0; }
+  .page { padding: 24px 16px; }
+  .dodont { grid-template-columns: 1fr; }
+  .mood-grid { grid-template-columns: repeat(2, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- TOC -->
+<nav class="toc">
+  <div class="toc-title">Inner Tempo<br>Design Guide</div>
+  <div class="toc-group">Foundation</div>
+  <a href="#color">컬러 시스템</a>
+  <a href="#typography">타이포그래피</a>
+  <a href="#spacing">스페이싱 & 레이아웃</a>
+  <div class="toc-group">Screens</div>
+  <a href="#screen-home">홈 / 감정 선택</a>
+  <a href="#screen-routing">2차 라우팅</a>
+  <a href="#screen-session">AI 세션 (Stepper)</a>
+  <a href="#screen-condition">컨디션 기록</a>
+  <a href="#screen-dashboard">대시보드</a>
+  <a href="#screen-library">인사이트 라이브러리</a>
+  <a href="#screen-darkmode">다크 모드</a>
+  <div class="toc-group">Guidelines</div>
+  <a href="#components">공통 컴포넌트</a>
+  <a href="#motion">모션 & 인터랙션</a>
+  <a href="#dodont">Do / Don't</a>
+  <a href="#benchmark">벤치마크 앱</a>
+</nav>
+
+<div class="content">
+<div class="page">
+
+<!-- ============================================ -->
+<!-- 1. COLOR SYSTEM -->
+<!-- ============================================ -->
+<div class="section" id="color">
+  <div class="section-label">Foundation</div>
+  <div class="section-title">컬러 시스템 — Still Water</div>
+  <div class="section-desc">맑고 투명한 그린-틸 계열. 차갑지 않으면서도 클린한 인상. 감정을 판단하지 않는 공간의 느낌을 줍니다.</div>
+
+  <div class="sub-title">Core Palette</div>
+  <div class="palette-row">
+    <div class="swatch" style="background:var(--cloud);color:var(--lake)"><span class="swatch-name">Cloud</span><span class="swatch-hex">#F5F7F6</span></div>
+    <div class="swatch" style="background:var(--mist);color:var(--lake)"><span class="swatch-name">Mist</span><span class="swatch-hex">#E0EBE7</span></div>
+    <div class="swatch" style="background:var(--pond);color:var(--deep)"><span class="swatch-name">Pond</span><span class="swatch-hex">#B5CFC5</span></div>
+    <div class="swatch" style="background:var(--moss);color:var(--cloud)"><span class="swatch-name">Moss</span><span class="swatch-hex">#7BA396</span></div>
+    <div class="swatch" style="background:var(--lake);color:var(--cloud)"><span class="swatch-name">Lake</span><span class="swatch-hex">#4A7A6B</span></div>
+    <div class="swatch" style="background:var(--deep);color:var(--pond)"><span class="swatch-name">Deep</span><span class="swatch-hex">#2D4A40</span></div>
+  </div>
+
+  <table class="spec-table">
+    <tr><th>용도</th><th>컬러</th><th>설명</th></tr>
+    <tr><td>앱 배경</td><td><code>Cloud #F5F7F6</code></td><td>전체 배경, 가장 밝은 톤</td></tr>
+    <tr><td>카드 배경</td><td><code>Mist #E0EBE7</code></td><td>인사이트 카드, 루틴 카드, AI 카드</td></tr>
+    <tr><td>보조 요소</td><td><code>Pond #B5CFC5</code></td><td>비활성 버튼, 플레이스홀더, 보더</td></tr>
+    <tr><td>강조 텍스트</td><td><code>Moss #7BA396</code></td><td>라벨, 서브 텍스트, 아이콘</td></tr>
+    <tr><td>주요 CTA</td><td><code>Lake #4A7A6B</code></td><td>주요 버튼, 차트 강조, 액티브 탭</td></tr>
+    <tr><td>다크 영역</td><td><code>Deep #2D4A40</code></td><td>헤더 다크 모드, 본문 텍스트</td></tr>
+  </table>
+
+  <div class="sub-title">감정 시맨틱 컬러</div>
+  <div class="sub-desc">감정 태그, 차트, 히트맵에서 일관되게 사용합니다.</div>
+  <div class="mood-grid">
+    <div class="mood-chip" style="background:var(--mood-anxious-bg);border-color:var(--mood-anxious)"><div class="chip-label" style="color:var(--mood-anxious-text)">불안 · Anxious</div><div class="chip-hex" style="color:var(--mood-anxious-text)">#F0C5A8</div></div>
+    <div class="mood-chip" style="background:var(--mood-burnout-bg);border-color:var(--mood-burnout)"><div class="chip-label" style="color:var(--mood-burnout-text)">번아웃 · Burnout</div><div class="chip-hex" style="color:var(--mood-burnout-text)">#E8A5A5</div></div>
+    <div class="mood-chip" style="background:var(--mood-low-bg);border-color:var(--mood-low)"><div class="chip-label" style="color:var(--mood-low-text)">무기력 · Low</div><div class="chip-hex" style="color:var(--mood-low-text)">#C4BDE0</div></div>
+    <div class="mood-chip" style="background:var(--mood-sensitive-bg);border-color:var(--mood-sensitive)"><div class="chip-label" style="color:var(--mood-sensitive-text)">예민 · Sensitive</div><div class="chip-hex" style="color:var(--mood-sensitive-text)">#E8CF8A</div></div>
+    <div class="mood-chip" style="background:var(--mood-okay-bg);border-color:var(--mood-okay)"><div class="chip-label" style="color:var(--mood-okay-text)">괜찮음 · Okay</div><div class="chip-hex" style="color:var(--mood-okay-text)">#7BA396</div></div>
+    <div class="mood-chip" style="background:var(--mood-happy-bg);border-color:var(--mood-happy)"><div class="chip-label" style="color:var(--mood-happy-text)">설렘 · Happy</div><div class="chip-hex" style="color:var(--mood-happy-text)">#A8C5E2</div></div>
+  </div>
+
+  <div class="sub-title" style="margin-top:28px">컨디션 요인 컬러</div>
+  <div class="sub-desc">대시보드 상관관계 차트에서 감정 컬러와 겹치지 않도록 별도 팔레트를 사용합니다.</div>
+  <div class="palette-row">
+    <div class="swatch" style="background:var(--cond-sleep);color:#fff"><span class="swatch-name">수면</span><span class="swatch-hex">#8B9FBF</span></div>
+    <div class="swatch" style="background:var(--cond-caffeine);color:#fff"><span class="swatch-name">카페인</span><span class="swatch-hex">#A68B6B</span></div>
+    <div class="swatch" style="background:var(--cond-alcohol);color:#fff"><span class="swatch-name">알코올</span><span class="swatch-hex">#C47D7D</span></div>
+    <div class="swatch" style="background:var(--cond-period);color:#fff"><span class="swatch-name">생리</span><span class="swatch-hex">#D4A0B9</span></div>
+    <div class="swatch" style="background:var(--cond-meal);color:#fff"><span class="swatch-name">식사</span><span class="swatch-hex">#8FAA7B</span></div>
+    <div class="swatch" style="background:var(--cond-exercise);color:#fff"><span class="swatch-name">운동</span><span class="swatch-hex">#6BA5A0</span></div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 2. TYPOGRAPHY -->
+<!-- ============================================ -->
+<div class="section" id="typography">
+  <div class="section-label">Foundation</div>
+  <div class="section-title">타이포그래피</div>
+  <div class="section-desc">인사이트 글귀와 핵심 문장에는 세리프체, 나머지 UI에는 산세리프체를 사용합니다.</div>
+
+  <div class="type-sample">
+    <div class="label">Display — Noto Serif KR (인사이트 글귀, 핵심 문장, 세션 질문)</div>
+    <div class="type-display" style="font-size:24px;font-weight:700;color:var(--deep)">감정은 읽어야 할 언어다</div>
+    <div class="type-display" style="font-size:16px;color:var(--lake);margin-top:8px">몸이 먼저 알고, 그 다음에 마음이 알아차립니다.</div>
+  </div>
+
+  <div class="type-sample">
+    <div class="label">Body — Pretendard (본문, UI, 버튼, 라벨)</div>
+    <div style="font-size:16px;font-weight:400;color:var(--deep)">오늘 하루, 가장 마음에 남는 장면이 있었나요?</div>
+    <div style="font-size:13px;color:var(--moss);margin-top:8px">지금 떠오르는 감정을 한 단어로 적어볼까요? 정확하지 않아도 괜찮습니다.</div>
+  </div>
+
+  <table class="spec-table">
+    <tr><th>레벨</th><th>폰트</th><th>사이즈</th><th>용도</th></tr>
+    <tr><td>Display L</td><td>Noto Serif KR Bold</td><td><code>24px / 1.3</code></td><td>홈 헤드라인, 주간 리포트 타이틀</td></tr>
+    <tr><td>Display M</td><td>Noto Serif KR Bold</td><td><code>18px / 1.4</code></td><td>세션 질문, 인사이트 글귀</td></tr>
+    <tr><td>Display S</td><td>Noto Serif KR Regular</td><td><code>14px / 1.5</code></td><td>카드 내 인용문, 블로그 본문 강조</td></tr>
+    <tr><td>Title</td><td>Pretendard SemiBold</td><td><code>16px / 1.4</code></td><td>섹션 타이틀, 카드 제목</td></tr>
+    <tr><td>Body</td><td>Pretendard Regular</td><td><code>14px / 1.7</code></td><td>본문 텍스트, 블로그 본문</td></tr>
+    <tr><td>Caption</td><td>Pretendard Medium</td><td><code>12px / 1.5</code></td><td>라벨, 읽기 시간, 메타 정보</td></tr>
+    <tr><td>Overline</td><td>Pretendard SemiBold</td><td><code>10px / 1.3</code></td><td>카테고리 뱃지, 섹션 라벨 (대문자, ls: 0.12em)</td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 3. SPACING -->
+<!-- ============================================ -->
+<div class="section" id="spacing">
+  <div class="section-label">Foundation</div>
+  <div class="section-title">스페이싱 & 레이아웃</div>
+
+  <table class="spec-table">
+    <tr><th>토큰</th><th>값</th><th>용도</th></tr>
+    <tr><td><code>--space-xs</code></td><td>4px</td><td>인라인 간격, 아이콘-텍스트</td></tr>
+    <tr><td><code>--space-sm</code></td><td>8px</td><td>칩 간격, 리스트 아이템</td></tr>
+    <tr><td><code>--space-md</code></td><td>16px</td><td>카드 내부 패딩, 섹션 간 간격</td></tr>
+    <tr><td><code>--space-lg</code></td><td>24px</td><td>카드 패딩, 그룹 간 간격</td></tr>
+    <tr><td><code>--space-xl</code></td><td>32px</td><td>섹션 상단 여백</td></tr>
+    <tr><td><code>--space-2xl</code></td><td>48px</td><td>대 섹션 간 간격</td></tr>
+    <tr><td><code>--space-3xl</code></td><td>64px</td><td>페이지 상하단 여백</td></tr>
+  </table>
+
+  <table class="spec-table">
+    <tr><th>Radius 토큰</th><th>값</th><th>용도</th></tr>
+    <tr><td><code>--radius-sm</code></td><td>8px</td><td>인풋 필드, 작은 카드</td></tr>
+    <tr><td><code>--radius-md</code></td><td>12px</td><td>카드, 버튼</td></tr>
+    <tr><td><code>--radius-lg</code></td><td>16px</td><td>큰 카드, 바텀시트</td></tr>
+    <tr><td><code>--radius-xl</code></td><td>24px</td><td>모달, 폰 프레임</td></tr>
+    <tr><td><code>--radius-full</code></td><td>9999px</td><td>필/칩/뱃지</td></tr>
+  </table>
+
+  <div class="sub-title">화면 레이아웃 규칙</div>
+  <table class="spec-table">
+    <tr><th>규칙</th><th>스펙</th></tr>
+    <tr><td>좌우 Safe Area</td><td><code>padding: 0 16px</code> (모바일), <code>0 24px</code> (태블릿+)</td></tr>
+    <tr><td>카드 간 간격</td><td><code>12px</code></td></tr>
+    <tr><td>하단 네비 높이</td><td><code>56px</code> + Safe Area</td></tr>
+    <tr><td>상태바 영역</td><td><code>44px</code> (iOS), <code>28px</code> (Android)</td></tr>
+    <tr><td>최대 콘텐츠 너비</td><td><code>480px</code> (모바일 중심 설계)</td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 4. SCREEN: HOME -->
+<!-- ============================================ -->
+<div class="section" id="screen-home">
+  <div class="section-label">Screen 1</div>
+  <div class="section-title">홈 / 감정 선택</div>
+  <div class="section-desc">앱의 첫 화면. 오늘의 인사이트 카드 + 감정 선택이 핵심입니다. 감정을 "고르는" 행위가 무겁지 않아야 합니다.</div>
+
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="phone-notch"></div>
+      <div class="phone-status">9:41</div>
+      <div class="mock-header">
+        <div class="greeting">안녕하세요, Claire</div>
+        <div class="headline">오늘은 어떤 느낌이에요?</div>
+      </div>
+
+      <div class="mock-insight-card">
+        <div class="card-label">오늘의 인사이트</div>
+        <div class="card-quote">"몸이 먼저 알고, 그 다음에 마음이 알아차립니다."</div>
+      </div>
+
+      <div class="mock-section-label">지금 느낌을 골라보세요</div>
+      <div class="mock-mood-grid">
+        <div class="mock-mood-btn" style="border-color:var(--mood-anxious)"><div class="emoji">😰</div><div class="mood-name">불안해요</div></div>
+        <div class="mock-mood-btn" style="border-color:var(--mood-low)"><div class="emoji">😶</div><div class="mood-name">무기력해요</div></div>
+        <div class="mock-mood-btn" style="border-color:var(--mood-burnout)"><div class="emoji">😤</div><div class="mood-name">짜증나요</div></div>
+        <div class="mock-mood-btn" style="border-color:var(--mood-sensitive)"><div class="emoji">😮‍💨</div><div class="mood-name">지쳤어요</div></div>
+        <div class="mock-mood-btn selected"><div class="emoji">🙂</div><div class="mood-name" style="color:var(--cloud)">괜찮아요</div></div>
+        <div class="mock-mood-btn" style="border-color:var(--mood-happy)"><div class="emoji">😊</div><div class="mood-name">설레요</div></div>
+      </div>
+
+      <div class="mock-bottom-nav">
+        <div class="mock-nav-item active"><div class="nav-icon">🏠</div>홈</div>
+        <div class="mock-nav-item"><div class="nav-icon">📊</div>대시보드</div>
+        <div class="mock-nav-item"><div class="nav-icon">📖</div>라이브러리</div>
+        <div class="mock-nav-item"><div class="nav-icon">⚙️</div>설정</div>
+      </div>
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+  <table class="spec-table">
+    <tr><th>요소</th><th>스펙</th></tr>
+    <tr><td>감정 버튼</td><td>3×2 그리드 · <code>padding: 14px 8px</code> · <code>border: 1.5px solid [mood color]</code> · <code>radius: 12px</code></td></tr>
+    <tr><td>선택 시</td><td><code>background: Lake</code> · <code>color: Cloud</code> · scale(1.02) 300ms ease</td></tr>
+    <tr><td>인사이트 카드</td><td><code>background: Mist</code> · <code>radius: 12px</code> · 글귀는 Noto Serif KR 14px</td></tr>
+    <tr><td>하단 네비</td><td>4탭: 홈 / 대시보드 / 라이브러리 / 설정 · <code>height: 56px</code></td></tr>
+  </table>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 5. SCREEN: ROUTING -->
+<!-- ============================================ -->
+<div class="section" id="screen-routing">
+  <div class="section-label">Screen 2</div>
+  <div class="section-title">2차 의도 질문 — 축 라우팅</div>
+  <div class="section-desc">감정 선택 직후 바텀시트가 올라오면서 "지금은 어떤 게 더 필요할까요?" 질문. 탭하면 해당 축 세션으로 전환.</div>
+
+  <table class="spec-table">
+    <tr><th>요소</th><th>스펙</th></tr>
+    <tr><td>바텀시트</td><td><code>radius-top: 24px</code> · <code>background: Cloud</code> · 드래그 핸들 포함 · 배경 딤 40%</td></tr>
+    <tr><td>질문 텍스트</td><td>Noto Serif KR 18px · Deep</td></tr>
+    <tr><td>선택지 카드</td><td><code>padding: 16px</code> · <code>border: 1.5px solid Mist</code> · <code>radius: 12px</code> · 좌측에 축 아이콘(20px)</td></tr>
+    <tr><td>선택지 텍스트</td><td>Pretendard 14px · Deep · 1줄 (40–70자)</td></tr>
+    <tr><td>선택지 간격</td><td><code>gap: 8px</code></td></tr>
+    <tr><td>탭 시</td><td>선택지 border → Lake · 300ms 후 세션 화면으로 전환</td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 6. SCREEN: SESSION -->
+<!-- ============================================ -->
+<div class="section" id="screen-session">
+  <div class="section-label">Screen 3</div>
+  <div class="section-title">AI 가이드 세션 — 스텝 카드</div>
+  <div class="section-desc">한 화면에 한 카드만. 질문 1개 + 입력 1개. "넘기는" 느낌이 아니라 "한 걸음씩 나아가는" 느낌.</div>
+
+  <div class="stepper-demo" style="margin-top:20px">
+    <div class="stepper-progress">
+      <div class="stepper-dot done"></div>
+      <div class="stepper-dot done"></div>
+      <div class="stepper-dot current"></div>
+      <div class="stepper-dot"></div>
+      <div class="stepper-dot"></div>
+    </div>
+    <div class="stepper-card">
+      <div class="step-label">Step 3 of 5 · 정서 인식·조절</div>
+      <div class="step-question">좋아요. 이제 30초만 숨에 집중해 볼게요.</div>
+      <p style="font-size:13px;color:var(--moss);margin-bottom:16px">코로 천천히 들이쉬고, 입으로 길게 내쉽니다. 4번만 해볼까요?</p>
+      <div style="text-align:center;padding:24px 0">
+        <div style="width:80px;height:80px;border-radius:50%;background:var(--mist);border:3px solid var(--lake);margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--lake)">🌬️</div>
+        <p style="font-size:12px;color:var(--moss);margin-top:8px">30초 호흡</p>
+      </div>
+      <button class="stepper-btn primary">호흡 시작</button>
+      <button class="stepper-btn secondary">건너뛰기</button>
+    </div>
+  </div>
+
+  <div style="margin-top:24px">
+  <table class="spec-table">
+    <tr><th>요소</th><th>스펙</th></tr>
+    <tr><td>진행 바</td><td>5개 dot · <code>height: 3px</code> · <code>radius: 2px</code> · done=Lake, current=Moss, todo=Mist</td></tr>
+    <tr><td>카드</td><td><code>border: 1.5px solid Mist</code> · <code>radius: 16px</code> · <code>padding: 24px 20px</code></td></tr>
+    <tr><td>축 라벨</td><td>Overline · Moss · "Step N of 5 · 축 이름"</td></tr>
+    <tr><td>질문</td><td>Noto Serif KR Bold 16px · Deep</td></tr>
+    <tr><td>설명</td><td>Pretendard 13px · Moss</td></tr>
+    <tr><td>텍스트 입력</td><td><code>border: 1.5px solid Mist</code> · focus 시 <code>border: Lake</code> · <code>radius: 12px</code> · placeholder: Pond</td></tr>
+    <tr><td>슬라이더 (0–10)</td><td>트랙 <code>height: 6px</code> Mist · 채움 Lake · 핸들 Lake <code>20×20px</code></td></tr>
+    <tr><td>호흡 원</td><td><code>80×80px</code> 원 · Mist bg · Lake border 3px · 들이쉬기=scale(1.3) 4s, 내쉬기=scale(1) 4s</td></tr>
+    <tr><td>Primary 버튼</td><td><code>bg: Lake</code> · <code>color: Cloud</code> · <code>radius: 12px</code> · <code>padding: 14px</code> · <code>font: 14px SemiBold</code></td></tr>
+    <tr><td>Secondary 버튼</td><td>투명 bg · <code>color: Moss</code> · <code>border: 1px Mist</code></td></tr>
+    <tr><td>카드 전환</td><td>fade + translateY(12px) 300ms ease-out · **아래 버튼 탭으로 전환** (스와이프 아님)</td></tr>
+  </table>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 7. SCREEN: CONDITION -->
+<!-- ============================================ -->
+<div class="section" id="screen-condition">
+  <div class="section-label">Screen 4</div>
+  <div class="section-title">컨디션 기록</div>
+  <div class="section-desc">AI 세션 완료 직후 자연스럽게 이어지는 플로우. 10초 안에 탭/슬라이더로 완료. 건너뛰기 항상 가능.</div>
+
+  <div style="width:320px;margin:20px auto;background:var(--cloud);border:1.5px solid var(--mist);border-radius:var(--radius-lg);padding:20px">
+    <div style="font-size:10px;color:var(--moss);text-transform:uppercase;letter-spacing:0.1em;font-weight:600;margin-bottom:4px">컨디션 기록</div>
+    <div style="font-family:var(--font-display);font-size:16px;color:var(--deep);margin-bottom:16px">오늘의 컨디션을 체크해 볼까요?</div>
+
+    <div class="slider-row"><span class="slider-label">☕ 카페인</span><div class="slider-track"><div class="slider-fill" style="width:60%"></div></div><span class="slider-value">3잔</span></div>
+    <div class="slider-row"><span class="slider-label">😴 수면</span><div class="slider-track"><div class="slider-fill" style="width:38%"></div></div><span class="slider-value">4.5h</span></div>
+    <div class="slider-row"><span class="slider-label">🔋 피로</span><div class="slider-track"><div class="slider-fill" style="width:80%"></div></div><span class="slider-value">4/5</span></div>
+
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:16px">
+      <div class="cond-chip" style="border-color:var(--lake);background:var(--mist)"><span class="chip-icon">🍽️</span> 대충 먹음</div>
+      <div class="cond-chip"><span class="chip-icon">🏃</span> 운동 안 함</div>
+      <div class="cond-chip"><span class="chip-icon">🩸</span> 생리 중</div>
+    </div>
+
+    <button class="stepper-btn primary" style="margin-top:16px">저장</button>
+    <button class="stepper-btn secondary">건너뛰기</button>
+  </div>
+
+  <table class="spec-table" style="margin-top:16px">
+    <tr><th>요소</th><th>스펙</th></tr>
+    <tr><td>슬라이더</td><td>트랙 <code>h:6px</code> Mist · 채움 Lake · 라벨 좌측, 값 우측</td></tr>
+    <tr><td>칩 (토글)</td><td><code>radius: full</code> · <code>border: 1.5px Mist</code> · 선택 시 <code>border: Lake, bg: Mist</code></td></tr>
+    <tr><td>레이아웃</td><td>세로 스택 · 슬라이더 3개 + 칩 3–4개 + 저장/건너뛰기 버튼</td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 8. SCREEN: DASHBOARD -->
+<!-- ============================================ -->
+<div class="section" id="screen-dashboard">
+  <div class="section-label">Screen 5</div>
+  <div class="section-title">무드 & 컨디션 대시보드</div>
+  <div class="section-desc">세로 스크롤 카드 레이아웃. 각 차트가 개별 카드. 대시보드는 "분석 도구"가 아니라 "거울" — 숫자보다 패턴이 보여야 합니다.</div>
+
+  <div style="width:320px;margin:20px auto">
+    <!-- 주간 감정 흐름 -->
+    <div class="dash-card">
+      <div class="dash-title">이번 주 감정 흐름</div>
+      <div class="dash-subtitle">3.12 – 3.18</div>
+      <div class="dash-chart-placeholder">
+        <div class="chart-line">
+          <svg viewBox="0 0 260 60" fill="none">
+            <path d="M0 45 Q30 20, 65 30 T130 15 T195 35 T260 25" stroke="var(--mood-anxious)" stroke-width="2" fill="none"/>
+            <path d="M0 50 Q30 40, 65 45 T130 35 T195 50 T260 40" stroke="var(--mood-low)" stroke-width="2" fill="none"/>
+            <path d="M0 30 Q30 35, 65 20 T130 40 T195 25 T260 30" stroke="var(--mood-okay)" stroke-width="2" fill="none"/>
+          </svg>
+        </div>
+      </div>
+      <div style="display:flex;gap:12px;margin-top:8px;font-size:10px">
+        <span style="color:var(--mood-anxious-text)">● 불안</span>
+        <span style="color:var(--mood-low-text)">● 무기력</span>
+        <span style="color:var(--mood-okay-text)">● 괜찮음</span>
+      </div>
+    </div>
+
+    <!-- AI 인사이트 -->
+    <div class="ai-card">
+      <div class="ai-label">AI 주간 인사이트</div>
+      <div class="ai-text">이번 주 불안이 높았던 3일 모두 수면 시간이 5시간 이하였어요. 몸이 보내는 신호일 수 있습니다.</div>
+    </div>
+
+    <!-- 감정 + 수면 상관관계 -->
+    <div class="dash-card">
+      <div class="dash-title">감정 × 수면 상관관계</div>
+      <div class="dash-subtitle">수면 부족 시 불안·예민 감정 집중 패턴</div>
+      <div class="dash-chart-placeholder" style="height:100px">
+        <div style="display:flex;align-items:flex-end;gap:4px;padding:12px;height:100%">
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <div style="width:100%;height:40px;background:var(--cond-sleep);border-radius:4px 4px 0 0;opacity:0.5"></div>
+            <div style="width:100%;height:30px;background:var(--mood-anxious);border-radius:4px 4px 0 0"></div>
+            <span style="font-size:8px;color:var(--moss)">월</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <div style="width:100%;height:60px;background:var(--cond-sleep);border-radius:4px 4px 0 0"></div>
+            <div style="width:100%;height:15px;background:var(--mood-okay);border-radius:4px 4px 0 0"></div>
+            <span style="font-size:8px;color:var(--moss)">화</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <div style="width:100%;height:35px;background:var(--cond-sleep);border-radius:4px 4px 0 0;opacity:0.5"></div>
+            <div style="width:100%;height:35px;background:var(--mood-burnout);border-radius:4px 4px 0 0"></div>
+            <span style="font-size:8px;color:var(--moss)">수</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <div style="width:100%;height:55px;background:var(--cond-sleep);border-radius:4px 4px 0 0"></div>
+            <div style="width:100%;height:18px;background:var(--mood-okay);border-radius:4px 4px 0 0"></div>
+            <span style="font-size:8px;color:var(--moss)">목</span>
+          </div>
+          <div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px">
+            <div style="width:100%;height:30px;background:var(--cond-sleep);border-radius:4px 4px 0 0;opacity:0.5"></div>
+            <div style="width:100%;height:40px;background:var(--mood-sensitive);border-radius:4px 4px 0 0"></div>
+            <span style="font-size:8px;color:var(--moss)">금</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 변화 추적 -->
+    <div class="dash-card" style="display:flex;gap:12px">
+      <div style="flex:1;text-align:center;padding:8px">
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--lake)">+15%</div>
+        <div style="font-size:10px;color:var(--moss)">"괜찮음" 비율</div>
+      </div>
+      <div style="width:1px;background:var(--mist)"></div>
+      <div style="flex:1;text-align:center;padding:8px">
+        <div style="font-family:var(--font-display);font-size:24px;font-weight:700;color:var(--mood-burnout)">-22%</div>
+        <div style="font-size:10px;color:var(--moss)">번아웃 빈도</div>
+      </div>
+    </div>
+  </div>
+
+  <table class="spec-table" style="margin-top:16px">
+    <tr><th>요소</th><th>스펙</th></tr>
+    <tr><td>차트 카드</td><td><code>bg: white</code> · <code>border: 1px Mist</code> · <code>radius: 16px</code> · <code>padding: 20px</code></td></tr>
+    <tr><td>감정 흐름</td><td>Recharts AreaChart · 감정별 시맨틱 컬러 · stroke-width: 2 · 점선 없음</td></tr>
+    <tr><td>상관관계</td><td>Recharts ComposedChart · 컨디션=Bar(투명도 0.5) + 감정=Bar(불투명)</td></tr>
+    <tr><td>AI 인사이트</td><td><code>bg: Mist</code> · <code>border-left: 3px Lake</code> · <code>radius: 12px</code></td></tr>
+    <tr><td>변화 카드</td><td>2컬럼 · 증가=Lake, 감소=Burnout 컬러 · Display font 24px</td></tr>
+    <tr><td>히트맵</td><td>7×4 그리드(요일×시간대) · 감정 빈도에 따라 시맨틱 컬러 opacity 조절</td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 9. SCREEN: LIBRARY -->
+<!-- ============================================ -->
+<div class="section" id="screen-library">
+  <div class="section-label">Screen 6</div>
+  <div class="section-title">에너지 라이브러리 (인사이트)</div>
+  <div class="section-desc">카테고리 필터 칩 + 카드 리스트. 카드 탭 → 블로그 상세 뷰 전환.</div>
+
+  <div style="width:320px;margin:20px auto">
+    <div style="display:flex;gap:6px;overflow-x:auto;padding:4px 0;margin-bottom:12px">
+      <span style="padding:6px 14px;border-radius:var(--radius-full);background:var(--lake);color:var(--cloud);font-size:11px;font-weight:600;white-space:nowrap">전체</span>
+      <span style="padding:6px 14px;border-radius:var(--radius-full);border:1px solid var(--mist);font-size:11px;color:var(--deep);white-space:nowrap">정서 인식</span>
+      <span style="padding:6px 14px;border-radius:var(--radius-full);border:1px solid var(--mist);font-size:11px;color:var(--deep);white-space:nowrap">생각과 해석</span>
+      <span style="padding:6px 14px;border-radius:var(--radius-full);border:1px solid var(--mist);font-size:11px;color:var(--deep);white-space:nowrap">몸과 마음</span>
+    </div>
+
+    <div class="lib-card">
+      <div class="lib-card-body">
+        <span class="lib-badge">정서 인식·조절</span>
+        <div class="lib-quote">"몸이 먼저 알고, 그 다음에 마음이 알아차립니다."</div>
+        <div class="lib-meta"><span>3분 읽기</span><span>🔖</span></div>
+      </div>
+    </div>
+    <div class="lib-card">
+      <div class="lib-card-body">
+        <span class="lib-badge">생각과 해석</span>
+        <div class="lib-quote">"삶을 힘들게 하는 건 사건이 아니라, 그 사건에 붙인 문장입니다."</div>
+        <div class="lib-meta"><span>5분 읽기</span><span>🔖</span></div>
+      </div>
+    </div>
+    <div class="lib-card">
+      <div class="lib-card-body">
+        <span class="lib-badge">자기관계·자기연민</span>
+        <div class="lib-quote">"실수한 나를 혼낼지, 다독일지는 여섯 살이었던 나를 어떻게 대할지에 달려 있습니다."</div>
+        <div class="lib-meta"><span>4분 읽기</span><span>🔖</span></div>
+      </div>
+    </div>
+  </div>
+
+  <table class="spec-table" style="margin-top:16px">
+    <tr><th>요소</th><th>스펙</th></tr>
+    <tr><td>필터 칩</td><td><code>radius: full</code> · 활성=Lake bg Cloud text · 비활성=Mist border</td></tr>
+    <tr><td>카드</td><td><code>bg: white</code> · <code>border: 1px Mist</code> · <code>radius: 16px</code></td></tr>
+    <tr><td>카테고리 뱃지</td><td><code>bg: Mist</code> · <code>color: Lake</code> · <code>radius: full</code> · Overline 9px</td></tr>
+    <tr><td>핵심 글귀</td><td>Noto Serif KR 14px · Deep</td></tr>
+    <tr><td>블로그 상세</td><td>풀스크린 · 본문 줄간격 1.8 · 핵심문장 = <code>border-left: 3px Lake</code> + <code>bg: Mist</code></td></tr>
+    <tr><td>반응 버튼</td><td>"도움이 됐어요" · "나중에 다시 읽을래요" · 아웃라인 스타일</td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 10. DARK MODE -->
+<!-- ============================================ -->
+<div class="section" id="screen-darkmode">
+  <div class="section-label">Screen 7</div>
+  <div class="section-title">다크 모드</div>
+  <div class="section-desc">밤 시간대 사용을 위한 다크 모드. Deep을 더 어둡게 확장한 팔레트.</div>
+
+  <div class="dark-demo">
+    <div class="dark-card">
+      <div style="font-size:9px;color:var(--moss);text-transform:uppercase;letter-spacing:0.1em;font-weight:600">오늘의 인사이트</div>
+      <div style="font-family:var(--font-display);font-size:14px;color:var(--mist);margin-top:6px;line-height:1.5">"치유는 거창한 기적이 아니라, 아주 작은 안전한 순간들이 반복되는 과정입니다."</div>
+    </div>
+    <div class="dark-card">
+      <div style="font-size:9px;color:var(--moss);text-transform:uppercase;letter-spacing:0.1em;font-weight:600">AI 인사이트</div>
+      <div style="font-size:13px;color:var(--pond);margin-top:6px;line-height:1.6">이번 주 불안이 높았던 날 모두 카페인 3잔 이상이었어요.</div>
+    </div>
+    <div style="display:flex;gap:6px;margin-top:4px">
+      <span style="padding:6px 12px;border-radius:var(--radius-full);background:rgba(232,165,165,0.15);color:var(--mood-burnout);font-size:10px">번아웃</span>
+      <span style="padding:6px 12px;border-radius:var(--radius-full);background:rgba(232,207,138,0.15);color:var(--mood-sensitive);font-size:10px">예민함</span>
+    </div>
+  </div>
+
+  <table class="spec-table" style="margin-top:16px">
+    <tr><th>라이트</th><th>다크</th></tr>
+    <tr><td>Cloud <code>#F5F7F6</code></td><td>Dark BG <code>#1A2C26</code></td></tr>
+    <tr><td>Mist <code>#E0EBE7</code></td><td>Dark Card <code>#243830</code></td></tr>
+    <tr><td>Deep (텍스트) <code>#2D4A40</code></td><td>Mist (텍스트) <code>#E0EBE7</code></td></tr>
+    <tr><td>Lake (CTA) <code>#4A7A6B</code></td><td>Moss (CTA) <code>#7BA396</code></td></tr>
+    <tr><td>감정 태그: 불투명 bg</td><td>감정 태그: 15% opacity bg</td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 11. COMMON COMPONENTS -->
+<!-- ============================================ -->
+<div class="section" id="components">
+  <div class="section-label">Guidelines</div>
+  <div class="section-title">공통 컴포넌트 스펙</div>
+
+  <div class="sub-title">버튼</div>
+  <table class="spec-table">
+    <tr><th>종류</th><th>배경</th><th>텍스트</th><th>보더</th><th>사이즈</th></tr>
+    <tr><td>Primary</td><td>Lake</td><td>Cloud 14px SemiBold</td><td>none</td><td><code>h: 48px</code> · <code>radius: 12px</code></td></tr>
+    <tr><td>Secondary</td><td>transparent</td><td>Moss 14px Medium</td><td>1px Mist</td><td><code>h: 48px</code> · <code>radius: 12px</code></td></tr>
+    <tr><td>Ghost</td><td>transparent</td><td>Lake 13px Medium</td><td>none</td><td>자동 · underline on hover</td></tr>
+    <tr><td>Danger</td><td>Burnout-bg</td><td>Burnout-text 14px SemiBold</td><td>1px Burnout</td><td><code>h: 48px</code> · <code>radius: 12px</code></td></tr>
+  </table>
+
+  <div class="sub-title">인풋</div>
+  <table class="spec-table">
+    <tr><th>상태</th><th>보더</th><th>배경</th><th>텍스트</th></tr>
+    <tr><td>기본</td><td>1.5px Mist</td><td>Cloud</td><td>Deep 14px</td></tr>
+    <tr><td>포커스</td><td>1.5px Lake</td><td>Cloud</td><td>Deep 14px</td></tr>
+    <tr><td>플레이스홀더</td><td>—</td><td>—</td><td>Pond 14px</td></tr>
+    <tr><td>에러</td><td>1.5px Burnout</td><td>Burnout-bg</td><td>Deep 14px</td></tr>
+  </table>
+
+  <div class="sub-title">감정 태그</div>
+  <table class="spec-table">
+    <tr><th>감정</th><th>배경</th><th>텍스트</th><th>보더</th></tr>
+    <tr><td>불안</td><td><code>#FFF4EC</code></td><td><code>#A05A2C</code></td><td><code>#F0C5A8</code></td></tr>
+    <tr><td>번아웃</td><td><code>#FFF0F0</code></td><td><code>#8B3A3A</code></td><td><code>#E8A5A5</code></td></tr>
+    <tr><td>무기력</td><td><code>#F2F0F8</code></td><td><code>#5B4F8A</code></td><td><code>#C4BDE0</code></td></tr>
+    <tr><td>예민</td><td><code>#FFF8EB</code></td><td><code>#8A6B1F</code></td><td><code>#E8CF8A</code></td></tr>
+    <tr><td>괜찮음</td><td><code>#EDFAF2</code></td><td><code>#2D4A40</code></td><td><code>#7BA396</code></td></tr>
+    <tr><td>설렘</td><td><code>#EDF5FC</code></td><td><code>#2A5478</code></td><td><code>#A8C5E2</code></td></tr>
+  </table>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 12. MOTION -->
+<!-- ============================================ -->
+<div class="section" id="motion">
+  <div class="section-label">Guidelines</div>
+  <div class="section-title">모션 & 인터랙션</div>
+
+  <table class="spec-table">
+    <tr><th>인터랙션</th><th>애니메이션</th><th>설명</th></tr>
+    <tr><td>카드 전환 (세션)</td><td><code>fade + translateY(12px)</code> 300ms ease-out</td><td>위에서 부드럽게 등장. 스와이프 아닌 버튼 탭.</td></tr>
+    <tr><td>바텀시트 등장</td><td><code>translateY(100%) → 0</code> 400ms ease</td><td>드래그 핸들 포함. 배경 딤 40%.</td></tr>
+    <tr><td>감정 버튼 선택</td><td><code>scale(1.02)</code> 200ms + 배경색 전환 300ms</td><td>과하지 않은 미세한 확대.</td></tr>
+    <tr><td>호흡 원 애니메이션</td><td><code>scale(1↔1.3)</code> 4s ease-in-out infinite</td><td>들이쉬기=확대, 내쉬기=축소. 부드러운 루프.</td></tr>
+    <tr><td>슬라이더 드래그</td><td>값 라벨 실시간 업데이트</td><td>햅틱 피드백 (모바일).</td></tr>
+    <tr><td>차트 로드</td><td>라인 <code>stroke-dashoffset</code> 800ms</td><td>라인이 좌→우로 그려지는 드로잉 효과.</td></tr>
+    <tr><td>페이지 전환</td><td><code>fade 200ms</code></td><td>과하지 않은 심플 페이드.</td></tr>
+  </table>
+
+  <div class="sub-title">모션 원칙</div>
+  <p style="font-size:13px;color:var(--lake);line-height:1.7">
+    이 앱의 모든 모션은 "차분함"을 유지해야 합니다. 빠르고 경쾌한 바운스, 탄성 효과(spring)는 지양합니다.
+    ease / ease-out 커브 위주로, 200–400ms 범위 안에서 동작합니다.
+    호흡 애니메이션만 예외적으로 4초 이상의 느린 루프를 사용합니다.
+  </p>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 13. DO / DON'T -->
+<!-- ============================================ -->
+<div class="section" id="dodont">
+  <div class="section-label">Guidelines</div>
+  <div class="section-title">Do / Don't</div>
+
+  <div class="dodont">
+    <div class="do-card">
+      <div class="badge">✅ DO</div>
+      <p>한 화면에 질문 하나, 입력 하나만 배치. 사용자가 압도당하지 않게.</p>
+    </div>
+    <div class="dont-card">
+      <div class="badge">❌ DON'T</div>
+      <p>한 화면에 여러 질문을 쏟아붓기. 검사지처럼 보이면 이탈률 급증.</p>
+    </div>
+  </div>
+
+  <div class="dodont">
+    <div class="do-card">
+      <div class="badge">✅ DO</div>
+      <p>Still Water 팔레트 안에서 컬러 사용. 감정 시맨틱 컬러는 태그/차트에만.</p>
+    </div>
+    <div class="dont-card">
+      <div class="badge">❌ DON'T</div>
+      <p>보라, 핑크, 네온 등 자극적인 컬러. 감정 앱에서 가볍고 소비적으로 느껴짐.</p>
+    </div>
+  </div>
+
+  <div class="dodont">
+    <div class="do-card">
+      <div class="badge">✅ DO</div>
+      <p>세리프체(Noto Serif KR)는 인사이트 글귀·세션 질문에만 사용. 특별감 유지.</p>
+    </div>
+    <div class="dont-card">
+      <div class="badge">❌ DON'T</div>
+      <p>세리프체를 UI 전체에 남용. 가독성 저하 + 무겁고 진지한 인상만 줌.</p>
+    </div>
+  </div>
+
+  <div class="dodont">
+    <div class="do-card">
+      <div class="badge">✅ DO</div>
+      <p>"해 볼 수 있어요", "어떨까요?" — 제안형 마이크로카피. 사용자를 존중하는 톤.</p>
+    </div>
+    <div class="dont-card">
+      <div class="badge">❌ DON'T</div>
+      <p>"기록이 끊겼어요!", "이것도 해보세요!" — 명령형, 죄책감 유발 알림.</p>
+    </div>
+  </div>
+
+  <div class="dodont">
+    <div class="do-card">
+      <div class="badge">✅ DO</div>
+      <p>건너뛰기 버튼 항상 제공. 사용자에게 통제권을 돌려주기.</p>
+    </div>
+    <div class="dont-card">
+      <div class="badge">❌ DON'T</div>
+      <p>강제 입력, 필수 단계, "모든 항목을 채워주세요" 메시지.</p>
+    </div>
+  </div>
+
+  <div class="dodont">
+    <div class="do-card">
+      <div class="badge">✅ DO</div>
+      <p>차트 위에 AI 한 줄 코멘트. 데이터가 이야기가 되는 순간.</p>
+    </div>
+    <div class="dont-card">
+      <div class="badge">❌ DON'T</div>
+      <p>숫자·그래프만 던져놓기. 사용자가 스스로 해석해야 하면 의미 전달 실패.</p>
+    </div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<!-- ============================================ -->
+<!-- 14. BENCHMARK -->
+<!-- ============================================ -->
+<div class="section" id="benchmark">
+  <div class="section-label">Guidelines</div>
+  <div class="section-title">벤치마크 앱 레퍼런스</div>
+
+  <table class="spec-table">
+    <tr><th>앱</th><th>참고 포인트</th><th>Inner Tempo 적용</th></tr>
+    <tr><td>Calm</td><td>홈 구성, 호흡 애니메이션, 카드형 콘텐츠 피드</td><td>홈 레이아웃, 호흡 세션 UI, 라이브러리 구조</td></tr>
+    <tr><td>Daylio</td><td>감정 선택 UI (아이콘+라벨), 무드 차트</td><td>감정 버튼 그리드, 주간 감정 흐름 차트</td></tr>
+    <tr><td>Bearable</td><td>컨디션 요인 추적 + 감정 상관관계 분석</td><td>컨디션 기록 + 상관관계 오버레이 대시보드</td></tr>
+    <tr><td>Finch</td><td>따뜻한 톤의 AI 대화, 자기돌봄 루틴</td><td>AI 페르소나 톤, Micro-Wins 루틴 카드</td></tr>
+    <tr><td>How We Feel</td><td>감정 휠 선택, 감정 히스토리</td><td>감정 선택 인터랙션, 히스토리 시각화</td></tr>
+  </table>
+</div>
+
+</div><!-- /page -->
+</div><!-- /content -->
+
+</body>
+</html>

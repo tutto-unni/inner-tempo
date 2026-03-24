@@ -1,36 +1,475 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 🌿 Inner Tempo
 
-## Getting Started
+> 감정은 고쳐야 할 결함이 아니라, 읽어야 할 언어다.
 
-First, run the development server:
+하루의 감정과 몸 상태를 **가볍게 알아차리고 짧게 정리**하도록 돕는 AI 감정 체크인 앱.
+"아플 때만 쓰는 앱"이 아니라, 평소에도 나를 조금씩 이해해 가는 조용한 동반자.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**PRD**: [https://serviceprd.netlify.app](https://serviceprd.netlify.app/)
+
+---
+
+## 서비스 철학
+
+Inner Tempo는 감정을 **분석하거나 해석해주는 앱**이 아닙니다.  
+지금 이 순간의 상태를 **가볍게 비춰주는 앱**에 더 가깝습니다.
+
+- 불안, 무기력, 예민함은 잘못된 게 아닙니다. 지금 내 삶이 보내는 신호입니다.
+- 감정을 성격처럼 해석하지 않고, **그날의 조건과 함께** 읽습니다.
+- 치유보다 **알아차림**이 먼저입니다. 공감에서 끝내도 충분합니다.
+- **"고치는 도구"가 아니라 "동반자"** — 힘들 때만 오는 앱이 아닌, 존엄 있는 자기이해 루틴.
+
+### 네 가지 핵심 축
+
+| 축 | 키 | 접근 방식 |
+|---|---|---------|
+| **정서 인식·조절** | `emotion_regulation` | 감정 강도 알아차리기 → 속도 줄이기 → 몸 감각 |
+| **생각과 해석** | `thought_reframe` | 걸리는 생각 하나 꺼내기 → 다른 각도 열어두기 |
+| **몸-마음 안정** | `body_mind` | 몸 신호 듣기 → 작은 안전감 루틴 |
+| **오늘의 나 정리하기** | `self_compassion` | 속말 톤 확인 → 나를 덜 몰아붙이는 방향 찾기 |
+
+> **이전 라벨 변경 내역**: "몸–마음–트라우마" → "몸-마음 안정", "자기관계·자기연민·주도성" → "오늘의 나 정리하기"  
+> DB 값(`axis_type` ENUM)은 변경 없음.
+
+---
+
+## 사용자 페르소나
+
+Inner Tempo는 멘탈이 심각하게 힘든 사람만을 위한 앱이 아닙니다.  
+아래 5가지 페르소나 모두가 자연스럽게 머물 수 있는 곳이어야 합니다.
+
+---
+
+### 1. 민서 — 29세, 마케팅 직군 | 과열된 신경계형
+
+> "지금 내 상태를 빨리 파악하고, 조금 가라앉고 싶다"
+
+**상태**: 늘 머리가 바쁘고, 쉬어도 완전히 쉬지 못함  
+**핵심 감정**: 불안해요 / 예민해요 / 복잡해요  
+**몸의 신호**: 어깨 뭉침, 얕은 호흡, 잠들기 어려움  
+**기록 습관**: 길게 쓰는 건 부담, 짧은 체크인은 가능
+
+**세션 흐름 (1순위: 몸-마음 안정)**
+- 원인 분석보다 **속도 줄이기 먼저**
+- 질문 1개씩, 선택형 위주
+- "지금 가장 먼저 느껴지는 몸 감각이 있다면 어디쯤인가요?"
+- "지금 줄이고 싶은 자극 하나만 골라볼까요?"
+
+**거슬리는 포인트**: 깊은 자기서사 요청, "왜 그랬을까요?" 분석형 질문, 어린 시절 소환
+
+**컨디션 신호 조합**: 불안/예민 + 수면 부족 + 카페인 높음 → **몸-마음 안정** 최우선
+
+---
+
+### 2. 지훈 — 33세, 전략/기획 직군 | 고기능 완벽주의형
+
+> "나를 평가하지 않는 방식으로 상태를 보고 싶다"
+
+**상태**: 일은 잘하지만 늘 부족하다고 느낌  
+**핵심 감정**: 무기력해요 / 복잡해요 / 지쳤어요  
+**몸의 신호**: 피곤한데 쉬면 죄책감이 듦  
+**기록 습관**: "기록도 제대로 해야 한다"는 압박이 생김
+
+**세션 흐름 (1순위: 오늘의 나 정리하기)**
+- 감정 인정 → 자기압박 분리 → 작은 선택 1개
+- "오늘 나를 가장 힘들게 한 건 해야 할 일인가요, 기대치인가요?"
+- "지금 내 속말은 비난인가요, 재촉인가요, 이해인가요?"
+
+**거슬리는 포인트**: "자신을 사랑하세요" 같은 큰 문장, 추상적 위로, "자기연민" 단어 직접 사용
+
+**컨디션 신호 조합**: 무기력/복잡 + 높은 피로 + 고강도 → **오늘의 나 정리하기** 강화
+
+---
+
+### 3. 수아 — 27세, 서비스/교육 직군 | 타인 중심 적응형
+
+> "내 감정을 선택하는 것이 이기적이지 않다는 신호"
+
+**상태**: 사람들과 있을 땐 괜찮아 보이지만 혼자 되면 급격히 지침  
+**핵심 감정**: 지쳤어요 / 예민해요 / 담담해요  
+**몸의 신호**: 사회적 상호작용 후 방전, 배나 가슴 답답함  
+**기록 습관**: 내 감정보다 남 기분을 먼저 떠올림
+
+**세션 흐름 (1순위: 오늘의 나 정리하기)**
+- 타인 중심 시선 → 자기 쪽으로 이동
+- "오늘 누구의 기분을 가장 많이 신경 썼나요?"
+- "지금 필요한 건 설명인가요, 거리두기인가요, 쉬는 시간인가요?"
+- '거절'보다 **'한계 확인'** 이라는 언어 사용
+
+**거슬리는 포인트**: "싫다고 하세요" 같은 즉시 행동 압박, 단호한 경계선 코칭
+
+**컨디션 신호 조합**: 지침/예민 + 사람 많이 만났어요 → **오늘의 나 정리하기** 강화
+
+---
+
+### 4. 현우 — 24세, 취준/학업 병행 | 리듬 불안정형
+
+> "복잡하지 않고, 내가 왜 이러는지 패턴만 알아도 좋겠다"
+
+**상태**: 큰 위기감은 아니지만 생활 리듬이 불안정하고 컨디션 기복이 큼  
+**핵심 감정**: 무기력해요 / 담담해요 / 보통이에요  
+**몸의 신호**: 수면 부족, 카페인 의존, 오후 집중 저하  
+**기록 습관**: 앱은 써보고 싶지만 귀찮으면 바로 이탈
+
+**세션 흐름 (1순위: 몸-마음 안정 또는 생각과 해석)**
+- 짧고 빠르게
+- "오늘 기분은 성격보다 리듬의 영향일 수도 있어요."
+- "수면, 식사, 화면 시간 중 가장 흔들린 건 무엇이었나요?"
+- 당장 할 수 있는 습관 1개 제안
+
+**거슬리는 포인트**: 심리상담처럼 느껴지는 말, 감정 해석을 과하게 요구하는 질문, 긴 텍스트
+
+**컨디션 신호 조합**: 담담/보통 + 늦게 잤어요/화면 오래 봤어요 → **몸-마음 안정** + 패턴 연결
+
+---
+
+### 5. 다은 — 31세, 비교적 안정적 | 자기이해 관심형
+
+> "힘들 때만 쓰는 앱이 아니라, 나를 더 잘 이해하는 도구"
+
+**상태**: 전반적으로 괜찮고, 가끔 감정 정리가 필요한 정도  
+**핵심 감정**: 괜찮아요 / 편안해요 / 만족해요 / 담담해요  
+**몸의 신호**: 특별히 강하지 않지만 바쁜 날엔 피로 누적  
+**기록 습관**: 일기보다 "짧은 상태 아카이브" 선호
+
+**세션 흐름 (1순위: 오늘의 나 정리하기)**
+- 문제 분석보다 **자원 확인**
+- "오늘 괜찮았던 이유를 하나 남겨볼까요?"
+- "이 평온을 지켜준 조건은 무엇이었나요?"
+- 긍정 감정도 깊게 읽게 하기
+
+**거슬리는 포인트**: 앱이 힘든 사람 전용처럼 보일 때, 부정 감정을 전제로 하는 질문, 무거운 세션 톤
+
+**컨디션 신호 조합**: 긍정 감정 + 혼자 시간/햇빛 → **오늘의 나 정리하기** 강화
+
+---
+
+## AI 세션 원칙
+
+### 3문장 룰 (가장 중요)
+
+모든 AI 응답은 **최대 3문장**.
+
+```
+반영 한 줄 → 가볍게 언어화 한 줄 → 선택형 다음 행동 한 줄
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+예시:
+```
+"오늘은 조금 복잡한 쪽에 가까워 보여요."
+"여러 생각이 겹치는 날이면 이런 느낌이 올 수 있어요."
+"한 가지부터 볼까요, 아니면 여기서 마칠까요?"
+```
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 절대 사용 금지
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| 금지 표현 | 대체 표현 |
+|----------|---------|
+| "6살의 나에게 뭐라고 말할까요?" | "지금의 나에게 필요한 말이 있을까요?" |
+| "친구라면 뭐라고 말할까요?" | "지금 제일 크게 걸리는 건 뭐예요?" |
+| "자신을 사랑하세요" | "조금 덜 몰아붙이는 쪽을 골라볼까요?" |
+| "이미 잘하고 있어요" | "오늘은 여기까지 봐도 충분해요." |
+| "곧 나아질 거예요" | "정리되지 않아도 괜찮아요." |
+| "자기연민을 실천해보세요" | "나를 대하는 방식을 조금 바꿔볼까요?" |
 
-## Learn More
+### 허용하는 표현
 
-To learn more about Next.js, take a look at the following resources:
+```
+"그럴 수 있어요."
+"오늘은 여기까지 봐도 충분해요."
+"원하면 조금 더 정리해볼 수 있어요."
+"정리되지 않아도 괜찮아요."
+"지금 알아차린 것만으로도 충분해요."
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+---
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 감정 선택지 (11개)
 
-## Deploy on Vercel
+부정 → 중립 → 긍정 스펙트럼으로 배치.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+| 감정 | 키 | 1순위 축 |
+|------|---|---------|
+| 불안해요 | `anxious` | 정서 인식·조절 |
+| 무기력해요 | `low` | 오늘의 나 정리하기 |
+| 예민해요 | `irritated` | 정서 인식·조절 |
+| 지쳤어요 | `exhausted` | 몸-마음 안정 |
+| 복잡해요 | `complex` | 생각과 해석 |
+| 담담해요 | `flat` | 오늘의 나 정리하기 |
+| 보통이에요 | `normal` | 오늘의 나 정리하기 |
+| 괜찮아요 | `okay` | 오늘의 나 정리하기 |
+| 편안해요 | `peaceful` | 오늘의 나 정리하기 |
+| 만족해요 | `satisfied` | 오늘의 나 정리하기 |
+| 설레요 | `happy` | 오늘의 나 정리하기 |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+## 감정+컨디션 복합 라우팅 규칙
+
+단순 감정 매핑 외에, **감정 + 컨디션 신호의 조합**으로 축을 보정합니다.
+
+| 패턴 | 신호 조합 | 권장 축 |
+|------|---------|--------|
+| 과열 신경계 (민서형) | 불안/예민 + 수면 부족/카페인 과다 | 몸-마음 안정 먼저 |
+| 완벽주의 소진 (지훈형) | 무기력/복잡 + 높은 피로 + 고강도 | 오늘의 나 정리하기 |
+| 타인 중심 소진 (수아형) | 지침/예민 + 사람 많이 만났어요 | 오늘의 나 정리하기 |
+| 리듬 불안정 (현우형) | 담담/보통 + 늦게 잠/화면 오래 | 몸-마음 안정 |
+| 자기이해형 (다은형) | 긍정 감정 + 혼자 시간/햇빛 | 오늘의 나 정리하기 |
+| 신체 불편 우선 | 몸이 좀 불편해요 + 고강도 | 몸-마음 안정 최우선 |
+
+---
+
+## 컨디션 기록 항목
+
+### 기본 슬라이더
+
+| 항목 | 입력 방식 |
+|------|---------|
+| 수면 시간 | 슬라이더 0–12h |
+| 수면의 질 | 잘 잠 / 보통 / 뒤척임 |
+| 카페인 | 잔 수 0–5+ |
+| 알코올 | 잔 수 0–5+ |
+| 식사 상태 | 잘 먹음 / 대충 / 거의 못 먹음 |
+| 체감 피로 | 슬라이더 0–5 |
+
+### 기타 · 오늘의 패턴 (토글 체크)
+
+컨디션에 영향을 주는 생활 패턴 단서입니다.  
+**원인 단정이 아닌 패턴 관찰용**으로 설계되었습니다.
+
+- 운동 했어요
+- 햇빛 봤어요
+- 혼자 시간이 있었어요
+- 사람 많이 만났어요
+- 오래 앉아 있었어요
+- 화면 오래 봤어요
+- 늦게 잤어요
+- 몸이 좀 불편해요
+- 생리 중이에요
+
+> "운동 안 했어요" 대신 "오래 앉아 있었어요" — 죄책감 유발 없이 사실만 기록
+
+---
+
+## UX 원칙
+
+### 1. 한 화면, 한 역할만
+
+- 감정 선택 화면 = 감정 선택만
+- 컨디션 기록 = 몸 상태 확인만  
+- 세션 = 짧은 반영 + 선택 1개만
+
+### 2. 사용자를 분석하지 말고 비춰주기
+
+> "당신은 이런 사람입니다" (X)  
+> "오늘은 이런 흐름일 수 있어요" (O)
+
+### 3. 공감은 짧게, 행동은 선택형으로
+
+긴 위로 없이 짧게 반영한 뒤, 필요한 사람만 다음 단계로.
+
+### 4. 긍정 강요 금지
+
+"괜찮아질 거예요" (X) → "원하면 여기서 멈춰도 돼요" (O)
+
+### 5. 항상 건너뛰기 버튼 제공
+
+모든 단계에 "다음에 기록하기" 옵션이 있어야 합니다.
+
+---
+
+## 사용자 흐름
+
+```
+앱 접속
+  → 감정 선택 (11개 중 복수 선택 가능)
+  → 강도 슬라이더 (1–10)
+  → 한 줄 메모 (선택)
+  → 컨디션 기록 (슬라이더 + 기타 토글, 건너뛰기 가능)
+  → 축 결정 브릿지 화면 (감정+컨디션 복합 라우팅 결과)
+  → AI 세션 (4–6턴, 3문장 룰)
+  → 세션 완료 → 대시보드
+      ├── 주간 감정 흐름 차트
+      ├── 감정 빈도 요약
+      └── 컨디션 상관관계 오버레이
+  → 라이브러리 탐색 (AI 개인화 추천 포함)
+```
+
+---
+
+## 기술 스택
+
+| 영역 | 기술 | 역할 |
+|------|------|------|
+| Frontend | Next.js 15+ / React | App Router, Server Components, Server Actions |
+| Backend / DB | Supabase | PostgreSQL, RLS, 익명 인증, 이메일 인증 |
+| AI | OpenAI gpt-4o | 스트리밍 세션, 감정 요약 |
+| Animation | Framer Motion | 감정 버튼 인터랙션, 배지 애니메이션 |
+| Visualization | Recharts | 감정 흐름, 컨디션 상관관계 차트 |
+| CSS | Tailwind CSS v4 | Still Water 디자인 시스템 |
+
+---
+
+## 디자인 시스템 — Still Water
+
+| 용도 | 이름 | Hex |
+|------|------|-----|
+| 앱 배경 | Cloud | `#F5F7F6` |
+| 카드 배경 | Mist | `#E0EBE7` |
+| 주요 버튼 / 강조 | Lake | `#4A7A6B` |
+| 보조 / 비활성 | Pond | `#B5CFC5` |
+| 강조 텍스트 | Moss | `#7BA396` |
+| 다크 섹션 | Deep | `#2D4A40` |
+
+**감정 시맨틱 컬러**: 긴장(`#F0C5A8`) · 번아웃(`#E8A5A5`) · 무기력(`#C4BDE0`) · 예민(`#E8CF8A`) · 괜찮음(`#7BA396`)
+
+---
+
+## 데이터 구조 예시
+
+```json
+{
+  "date": "2026-03-18",
+  "mood": {
+    "primary_moods": ["anxious", "exhausted"],
+    "intensity": 7,
+    "journal": "회의 끝나고도 계속 마음이 쫓겼다"
+  },
+  "condition": {
+    "sleep_hours": 4.5,
+    "sleep_quality": "restless",
+    "caffeine": 3,
+    "alcohol": 0,
+    "meal": "light",
+    "fatigue": 4,
+    "period": false,
+    "exercise": false,
+    "screen_time_long": true,
+    "late_night": true,
+    "sedentary": true,
+    "social_heavy": false,
+    "sunshine": false,
+    "alone_time": false,
+    "body_discomfort": false
+  },
+  "routing": {
+    "axis": "body_mind",
+    "pattern": "과열 신경계 — 불안/지침 + 수면부족 + 화면과다"
+  },
+  "session": {
+    "axis": "body_mind",
+    "completed": true,
+    "intensity_before": 7,
+    "intensity_after": 4
+  }
+}
+```
+
+---
+
+## 프로젝트 구조
+
+```
+inner-tempo/
+├── src/
+│   ├── app/
+│   │   ├── page.tsx                # 홈 (감정 체크인 진입)
+│   │   ├── dashboard/page.tsx      # 주간 대시보드
+│   │   ├── session/[axis]/page.tsx # 축별 AI 세션
+│   │   ├── library/                # 인사이트 라이브러리
+│   │   │   ├── page.tsx
+│   │   │   └── [id]/page.tsx
+│   │   ├── auth/page.tsx           # 로그인/회원가입/계정 연결
+│   │   ├── settings/page.tsx       # 설정
+│   │   └── actions/
+│   │       ├── mood.ts             # 감정·컨디션 저장 Server Actions
+│   │       └── auth.ts             # 인증 Server Actions
+│   ├── components/
+│   │   ├── mood-checker/           # 감정 선택 + 라우팅 흐름
+│   │   ├── condition/              # 컨디션 입력 폼
+│   │   ├── dashboard/              # Recharts 차트 컴포넌트
+│   │   ├── library/                # 인사이트 카드
+│   │   └── auth/                   # 인증 폼
+│   ├── lib/
+│   │   ├── supabase-server.ts      # 서버 클라이언트 + getOrCreateUserId
+│   │   ├── ai.ts                   # OpenAI 스트리밍
+│   │   ├── routing.ts              # 감정+컨디션 복합 라우팅
+│   │   ├── dashboard.ts            # 대시보드 데이터 페칭
+│   │   └── recommendations.ts     # AI 개인화 추천
+│   ├── prompts/
+│   │   └── system.md               # AI 시스템 프롬프트
+│   ├── data/insights/              # 인사이트 JSON 파일
+│   └── types/
+│       ├── mood.ts                 # PrimaryMood (11개)
+│       ├── session.ts              # Axis, MOOD_AXIS_ROUTING
+│       ├── condition.ts            # ConditionEntry (기타 항목 포함)
+│       ├── database.ts             # Supabase DB 타입
+│       └── insight.ts
+├── supabase/
+│   ├── schema.sql                  # 전체 스키마
+│   └── reset-and-apply.sql         # 개발용 리셋 + 재적용
+├── .env.local
+└── package.json
+```
+
+---
+
+## 로컬 실행
+
+```bash
+npm install
+cp .env.example .env.local
+# NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY, OPENAI_API_KEY 입력
+
+npm run dev
+```
+
+### DB 초기화 (Supabase SQL Editor에서 실행)
+
+```bash
+# supabase/reset-and-apply.sql 전체를 Supabase SQL Editor에 붙여넣고 실행
+```
+
+> ⚠️ **스키마 변경 시**: `primary_mood` ENUM에 새 값이 추가되었습니다 (`complex`, `flat`, `normal`, `peaceful`, `satisfied`).  
+> `condition_entries`에 새 컬럼 7개가 추가되었습니다.  
+> 기존 DB가 있다면 `reset-and-apply.sql`을 다시 실행하거나 아래 ALTER 구문을 실행하세요.
+
+```sql
+-- primary_mood ENUM 값 추가
+ALTER TYPE primary_mood ADD VALUE IF NOT EXISTS 'complex';
+ALTER TYPE primary_mood ADD VALUE IF NOT EXISTS 'flat';
+ALTER TYPE primary_mood ADD VALUE IF NOT EXISTS 'normal';
+ALTER TYPE primary_mood ADD VALUE IF NOT EXISTS 'peaceful';
+ALTER TYPE primary_mood ADD VALUE IF NOT EXISTS 'satisfied';
+
+-- condition_entries 컬럼 추가
+ALTER TABLE condition_entries ADD COLUMN IF NOT EXISTS sunshine         BOOLEAN;
+ALTER TABLE condition_entries ADD COLUMN IF NOT EXISTS screen_time_long BOOLEAN;
+ALTER TABLE condition_entries ADD COLUMN IF NOT EXISTS social_heavy     BOOLEAN;
+ALTER TABLE condition_entries ADD COLUMN IF NOT EXISTS alone_time       BOOLEAN;
+ALTER TABLE condition_entries ADD COLUMN IF NOT EXISTS sedentary        BOOLEAN;
+ALTER TABLE condition_entries ADD COLUMN IF NOT EXISTS late_night       BOOLEAN;
+ALTER TABLE condition_entries ADD COLUMN IF NOT EXISTS body_discomfort  BOOLEAN;
+```
+
+---
+
+## 성공 지표
+
+| 지표 | 목표 |
+|------|------|
+| "내가 왜 이런 기분인지 알게 됐다" 응답률 | 증가 |
+| 주간 감정 기록 횟수 | 4회 이상 |
+| 2주 지속 사용률 | 50% 이상 |
+| 부정 감정 기록 후 세션 완료율 | 60% 이상 |
+| 긍정/중립 감정으로도 앱 사용하는 비율 | 30% 이상 |
+
+---
+
+## 라이선스
+
+MIT
+
+---
+
+*Inner Tempo — 지금 상태를 조용히 비춰주는 작은 동반자*
